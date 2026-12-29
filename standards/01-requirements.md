@@ -50,7 +50,7 @@
 
 ## 4. 需求清单
 
-### US-1 初始化项目工程化与 CI/CD · 状态: Backlog
+### US-1 初始化项目工程化与 CI/CD · 状态: Verified
 
 作为 **项目开发者**,
 我想要 项目具备基础工程结构、测试、CI 与 CD,
@@ -67,7 +67,7 @@
 - 建仓后、CD 触发前,人类必须配置 `SSH_PRIVATE_KEY` / `SSH_HOST` / `SSH_USER` 三个 Secrets;取值登记在 `00-project-context.md` 第 6 节。
 - AI 发起 PR 并汇报 CI 后停下,绝不自行合并。
 
-### US-2 根路径返回欢迎 JSON · 状态: Backlog
+### US-2 根路径返回欢迎 JSON · 状态: Verified
 
 作为 **首次打开服务的访客或开发者**,
 我想要 访问根路径得到一句欢迎 JSON,
@@ -81,7 +81,7 @@
 技术备注:
 - 欢迎语内容可微调,但必须保持 JSON 格式且为一句可读的欢迎文本;具体文案定下后同步更新本 AC 与测试。
 
-### US-3 提供健康检查接口 · 状态: Backlog
+### US-3 提供健康检查接口 · 状态: Verified
 
 作为 **CI/CD 部署流水线与运维监控**,
 我想要 一个固定、轻量的健康检查接口,
@@ -94,6 +94,21 @@
 
 技术备注:
 - 健康检查路径固定为 `/health`,与 `00-project-context.md` 第 6 节 `<HEALTHCHECK>` 一致。
+
+### US-4 新增 GET /name 接口 · 状态: Backlog
+
+作为 **访问服务的用户**,
+我想要 通过 `GET /name` 获取指定姓名,
+以便 验证新增接口可按约定返回内容。
+
+验收标准:
+- AC1: Given Flask 服务监听 `8003` 端口,When 发送 `GET /name`,Then 状态码为 `200`、`Content-Type` 为 `application/json`,响应体精确等于 `{"name": "邓亚州"}`。
+- AC2: Given 服务运行中,When 对 `/name` 发送非 GET 请求(如 `POST /name`),Then 返回 `405 Method Not Allowed`。
+- AC3: Given `tests/test_app.py`,When 执行 `pytest`,Then 有专门用例断言 `/name` 的状态码与精确 JSON 响应体。
+- AC4: Given PR 通过 CI 并由人类合并 `main`,When CD 自动部署完成,Then 部署后 `GET /name` 返回上述 JSON 且 `GET /health` 仍返回 `{"status":"ok"}`。
+
+技术备注:
+- 响应格式经用户于 2026-12-29 确认选用 JSON `{"name": "邓亚州"}`,与现有接口风格一致;姓名文本按用户原样使用「邓亚州」。
 
 ---
 

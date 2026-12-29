@@ -3,6 +3,7 @@
 from flask import Flask, jsonify
 
 WELCOME_MESSAGE = "Hello from Flask!"
+NAME = "邓亚州"
 DEFAULT_PORT = 8003
 
 
@@ -17,6 +18,10 @@ def create_app() -> Flask:
     @application.get("/health")
     def health():
         return jsonify(status="ok")
+
+    @application.get("/name")
+    def name():
+        return jsonify(name=NAME)
 
     return application
 

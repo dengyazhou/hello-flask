@@ -8,10 +8,10 @@
 
 ## 当前状态 (最后更新: 2026-12-29 · by AI)
 
-- **阶段**:六步流程第②步(第二轮故障修复)——`fix/5-base-image-mirror` 已落地,待本地自检与 PR
-- **上一步完成**:PR #4 由人类合并(`d410b56`),CD run `52444927590` 已过目录与 docker 权限,但拉取 `python:3.11-slim` 超时(`registry-1.docker.io` i/o timeout);已建 Issue #5,Dockerfile 参数化 `BASE_IMAGE`,CD 探测国内镜像源并回退官方源,同步反哺 `05`/`README`。
-- **下一步 (TODO 第一条)**:本地自检 → 建 PR → 人类 Review 并合并 → CD 重跑验证 `/health`。
-- **阻塞项**:无;docker 权限已验证可用(进入 `docker build`)。
+- **阶段**:US-4 六步流程第③/④步(本地实现与自检,待人类确认后发 PR)
+- **上一步完成**:上一轮已上线(CD run `52451577021`,端口 `8003`,`/health` 返回 `{"status":"ok"}`);本轮已建 Issue #7、切 `feature/7-name-endpoint`,新增 `GET /name` → `{"name": "邓亚州"}` 及测试,并补入 `01-requirements.md` US-4 与 `README.md`。
+- **下一步 (TODO 第一条)**:本地自检全绿后汇报 → 人类确认 → 第⑤步发 PR → 人类合并触发 CD。
+- **阻塞项**:无。
 
 ---
 
@@ -42,9 +42,17 @@
 - [x] 第②步(修复轮1):`fix/3-cd-nonroot-deploy` + Issue #3;部署目录 `$HOME/hello-flask`、docker 权限探测与 `sudo -n` 回退;PR #4 CI 全绿并由人类合并(`d410b56`)
 - [x] CD run `52444927590` 突破权限,但 `FROM python:3.11-slim` 拉取 Docker Hub 超时
 - [x] 第②步(修复轮2):从 `main` 切 `fix/5-base-image-mirror` + Issue #5;Dockerfile `ARG BASE_IMAGE`,CD 探测国内镜像源并回退官方源;同步 `05`/`README`/`PROGRESS`
-- [ ] 第④步(修复轮2):本地自检(格式/lint/pytest+覆盖率/YAML 语法)
-- [ ] 第⑤步(修复轮2):push + 建 PR,CI 全绿后停下等人类合并
-- [ ] 第⑥步(修复轮2):人类合并后盯 CD,汇报最终落地端口与 `/health` 结果
+- [x] 第④步(修复轮2):本地自检(格式/lint/pytest+覆盖率/YAML 语法)
+- [x] 第⑤步(修复轮2):`fix/5-base-image-mirror` push + PR #6,CI run `52445355317` 全绿
+- [x] 第⑥步(修复轮2):人类合并 PR #6(`e205d5f`),CD run `52451577021` 成功,落地端口 `8003`,`/health` 返回 `{"status":"ok"}`
+
+### 第三批 · US-4 新增 GET /name
+
+- [x] 建 Issue #7,从最新 `main` 切 `feature/7-name-endpoint`,人类确认响应格式为 `{"name": "邓亚州"}`
+- [x] `app.py` 新增 `/name` 路由、`tests/test_app.py` 新增 2 用例、`README.md` 与 `01-requirements.md` US-4 同步
+- [x] 本地 CI 自检全绿(格式/lint、6 测试通过、覆盖率 94.74%、8003 三接口 HTTP 冒烟)
+- [ ] ✋ 确认后第⑤步发 PR,CI 全绿停下等人类合并
+- [ ] 第⑥步人类合并后 CD 重跑,汇报 `/name` 与 `/health` 结果
 
 ---
 
@@ -64,7 +72,7 @@
 
 ## 已知坑 (GOTCHAS)
 
-- CD run `52444927590` 报 `failed to resolve reference "docker.io/library/python:3.11-slim": ... i/o timeout`:根因是国内服务器直连 Docker Hub 超时;解决:Dockerfile 参数化 `BASE_IMAGE`,CD 按国内镜像源→官方源探测后传入;验证:待修复 PR 合并后 CD 重跑、`/health` 返回 200;已反哺 `05-cicd-standards.md` 第 4/7 节与 `README.md`。
+- CD run `52444927590` 报 `failed to resolve reference "docker.io/library/python:3.11-slim": ... i/o timeout`:根因是国内服务器直连 Docker Hub 超时;解决:Dockerfile 参数化 `BASE_IMAGE`,CD 按国内镜像源→官方源探测后传入;验证:CD run `52451577021` 命中 `docker.m.daocloud.io/library/python:3.11-slim` 并成功部署;已反哺 `05-cicd-standards.md` 第 4/7 节与 `README.md`。
 - CD run `52443357365` 报 `mkdir: cannot create directory '/opt/hello-flask': Permission denied`:根因是 `SSH_USER` 非 root、对 `/opt` 无写权限;解决:`<DEPLOY_DIR>` 改为 `$HOME/hello-flask`,docker 命令先探测直连/`sudo -n`;验证:PR #4 合并后 CD 已进入 `docker build`,权限问题解决;已反哺 `05-cicd-standards.md` 第 4/7 节与 `00`、`README.md`。
 - 直接执行 `pytest` 报 `ModuleNotFoundError: No module named 'app'`:根因是 pytest 默认不把项目根目录加入 `sys.path`;解决:`pyproject.toml` 设 `pythonpath = ["."]`;验证:4 测试通过、覆盖率 93.33%。
 
@@ -74,5 +82,6 @@
 
 - [x] 2026-12-29 建档完成:`00-project-context.md`、`01-requirements.md`、本文件第一批 TODO 已就绪,待人类确认。
 - [x] 2026-12-29 PR #2 与 CI 全绿:281 行新增 / 11 文件,覆盖率 93.33%,`docker build` 通过;人类合并(`015badf`),首次 CD 暴露 `/opt` 权限问题。
+- [x] 2026-12-29 两轮 CD 故障修复合并(PR #4 `d410b56`、PR #6 `e205d5f`),CD run `52451577021` 部署成功:端口 `8003`,`/health` 返回 `{"status":"ok"}`。
 
 > 反臃肿:里程碑超过 15 条时,把更早内容合并成一行摘要,保持本文件可快速阅读。
