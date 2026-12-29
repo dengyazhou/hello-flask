@@ -43,21 +43,30 @@ jobs:
           set -e
 
           HOST="$1"
-          DEPLOY_DIR=/opt/hello-flask
+          DEPLOY_DIR="$HOME/hello-flask"
           APP=hello-flask
           CONTAINER_PORT=8003
           PORT_START=8003
           PORT_END=8010
 
+          if docker info >/dev/null 2>&1; then
+            DOCKER="docker"
+          elif sudo -n docker info >/dev/null 2>&1; then
+            DOCKER="sudo -n docker"
+          else
+            echo "当前用户既不能直接执行 docker,也无法免密 sudo docker,请先授权"
+            exit 1
+          fi
+
           mkdir -p "$DEPLOY_DIR"
           tar -xzf /tmp/hello-flask.tar.gz -C "$DEPLOY_DIR"
           cd "$DEPLOY_DIR"
 
-          docker build --build-arg PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple -t "$APP:latest" .
+          $DOCKER build --build-arg PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple -t "$APP:latest" .
 
           port_in_use() {
             ss -ltnH 2>/dev/null | grep -q ":$1 " && return 0
-            docker ps --format "{{.Ports}}" 2>/dev/null | grep -q ":$1->" && return 0
+            $DOCKER ps --format "{{.Ports}}" 2>/dev/null | grep -q ":$1->" && return 0
             return 1
           }
 
@@ -71,8 +80,8 @@ jobs:
           fi
           echo ">> 部署到主机端口 $PORT"
 
-          docker rm -f "$APP" 2>/dev/null || true
-          docker run -d --name "$APP" --restart unless-stopped -p "${PORT}:${CONTAINER_PORT}" "$APP:latest"
+          $DOCKER rm -f "$APP" 2>/dev/null || true
+          $DOCKER run -d --name "$APP" --restart unless-stopped -p "${PORT}:${CONTAINER_PORT}" "$APP:latest"
           sleep 3
 
           curl -fsS "http://localhost:${PORT}/health"

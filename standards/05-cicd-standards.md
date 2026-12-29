@@ -113,6 +113,8 @@ curl -fsS "http://localhost:${PORT}/<HEALTHCHECK>"
 echo ">> 部署成功:http://<SSH_HOST>:${PORT}/<HEALTHCHECK>"
 ```
 
+> **非 root 部署标准**:`<DEPLOY_DIR>` 不应硬编码为 `/opt/<app-name>`(普通用户无权创建 `/opt` 下目录);优先用 `$HOME/<app-name>`。同时部署用户需能直接执行 `docker` 或免密 `sudo -n docker`,CD 脚本应先探测并在无权限时明确报错退出。
+
 > **端口标准**:容器内端口固定,**主机端口可回退**(预留如 `<PORT>`-`<PORT_MAX>` 一段)。
 > 起容器用 `docker rm -f <APP>` 一步停删自身旧容器保证幂等;**不要**盲目删除占用端口的他人容器。
 > 防火墙/安全组要放行整段预留端口;最终落在哪个端口由 CD 日志打印。
@@ -173,7 +175,8 @@ pip install -r requirements.txt -r requirements-dev.txt -i https://pypi.tuna.tsi
 | `git push` 卡住/`Recv failure`/`Connection reset` | SSH 22 被拦可切 443;HTTPS 偶发抖动则重试几次 |
 | Actions 读不到变量 | Secret 名是否拼错、是否在正确仓库 |
 | SSH 登录失败 | 私钥/公钥是否匹配、`authorized_keys`、用户权限 |
-| rsync 成功但 docker build 失败 | 依赖下载、镜像源、Dockerfile |
+| `mkdir: cannot create directory '/opt/...': Permission denied` | `SSH_USER` 非 root 且无 `/opt` 写权限;部署目录改用 `$HOME/<app>`,并确认可直接 `docker` 或免密 `sudo -n docker` |
+| rsync 成功但 docker build 失败 | 依赖下载、镜像源、Dockerfile、执行用户是否具备 docker 权限 |
 | 服务器本机 curl 通,外网打不开 | 安全组/防火墙是否放行端口(含回退端口段) |
 | CD 日志二次报错 | 部署脚本是否缺 `set -e` |
 
