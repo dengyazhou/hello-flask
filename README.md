@@ -8,6 +8,7 @@
 |---|---|---|
 | GET | `/` | `200` + `{"message": "Hello from Flask!"}` |
 | GET | `/health` | `200` + `{"status": "ok"}` |
+| GET | `/name` | `200` + `{"name": "邓亚州"}` |
 
 ## 本地运行（Python 3.11）
 

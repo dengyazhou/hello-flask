@@ -39,3 +39,17 @@ def test_health_is_stable_across_calls(client):
     second = client.get("/health")
 
     assert first.get_json() == second.get_json() == {"status": "ok"}
+
+
+def test_name_returns_name_json(client):
+    resp = client.get("/name")
+
+    assert resp.status_code == 200
+    assert resp.is_json
+    assert resp.get_json() == {"name": "邓亚州"}
+
+
+def test_name_rejects_post(client):
+    resp = client.post("/name")
+
+    assert resp.status_code == 405
