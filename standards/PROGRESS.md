@@ -8,9 +8,9 @@
 
 ## 当前状态 (最后更新: 2026-12-29 · by AI)
 
-- **阶段**:US-4 六步流程第③/④步(本地实现与自检,待人类确认后发 PR)
-- **上一步完成**:上一轮已上线(CD run `52451577021`,端口 `8003`,`/health` 返回 `{"status":"ok"}`);本轮已建 Issue #7、切 `feature/7-name-endpoint`,新增 `GET /name` → `{"name": "邓亚州"}` 及测试,并补入 `01-requirements.md` US-4 与 `README.md`。
-- **下一步 (TODO 第一条)**:本地自检全绿后汇报 → 人类确认 → 第⑤步发 PR → 人类合并触发 CD。
+- **阶段**:端口漂移修复(六步流程第②/③步)——`fix/9-stop-before-port-scan` 已落地,待本地自检与 PR
+- **上一步完成**:US-4 由人类合并 PR #8(`762371d`),CD run `52468286187` 成功但落到端口 `8004`(自身旧容器占用 `8003` 被误判);已建 Issue #9,把 `docker rm -f hello-flask` 移到端口扫描之前,并反哺 `05-cicd-standards.md`。
+- **下一步 (TODO 第一条)**:本地自检 → 建 PR → 人类 Review 并合并 → CD 验证回到 `8003` 且 `/name`、`/health` 正常。
 - **阻塞项**:无。
 
 ---
@@ -51,8 +51,11 @@
 - [x] 建 Issue #7,从最新 `main` 切 `feature/7-name-endpoint`,人类确认响应格式为 `{"name": "邓亚州"}`
 - [x] `app.py` 新增 `/name` 路由、`tests/test_app.py` 新增 2 用例、`README.md` 与 `01-requirements.md` US-4 同步
 - [x] 本地 CI 自检全绿(格式/lint、6 测试通过、覆盖率 94.74%、8003 三接口 HTTP 冒烟)
-- [ ] ✋ 确认后第⑤步发 PR,CI 全绿停下等人类合并
-- [ ] 第⑥步人类合并后 CD 重跑,汇报 `/name` 与 `/health` 结果
+- [x] 第⑤步:PR #8 CI run `52467997594` 全绿,人类合并(`762371d`)
+- [x] 第⑥步:CD run `52468286187` 成功,但落地端口漂移至 `8004`(`/health` 返回 `{"status":"ok"}`)
+- [ ] 第②/③步(修复轮3):Issue #9 + `fix/9-stop-before-port-scan`,`docker rm -f` 前移并反哺 `05-cicd-standards.md`
+- [ ] 第④/⑤步:本地自检 + PR,CI 全绿后停下等人类合并
+- [ ] 第⑥步:人类合并后 CD 验证落地端口回到 `8003`,`/name` 与 `/health` 正常
 
 ---
 
@@ -72,6 +75,7 @@
 
 ## 已知坑 (GOTCHAS)
 
+- CD run `52468286187` 部署成功但落地端口从 `8003` 漂移到 `8004`:根因是端口扫描在 `docker rm -f hello-flask` 之前,自身旧容器被 `docker ps` 误判为外部占用;解决:先删自身旧容器再扫端口;验证:待修复 PR 合并后 CD 重跑落回 `8003`;已反哺 `05-cicd-standards.md` 第 4/7 节。
 - CD run `52444927590` 报 `failed to resolve reference "docker.io/library/python:3.11-slim": ... i/o timeout`:根因是国内服务器直连 Docker Hub 超时;解决:Dockerfile 参数化 `BASE_IMAGE`,CD 按国内镜像源→官方源探测后传入;验证:CD run `52451577021` 命中 `docker.m.daocloud.io/library/python:3.11-slim` 并成功部署;已反哺 `05-cicd-standards.md` 第 4/7 节与 `README.md`。
 - CD run `52443357365` 报 `mkdir: cannot create directory '/opt/hello-flask': Permission denied`:根因是 `SSH_USER` 非 root、对 `/opt` 无写权限;解决:`<DEPLOY_DIR>` 改为 `$HOME/hello-flask`,docker 命令先探测直连/`sudo -n`;验证:PR #4 合并后 CD 已进入 `docker build`,权限问题解决;已反哺 `05-cicd-standards.md` 第 4/7 节与 `00`、`README.md`。
 - 直接执行 `pytest` 报 `ModuleNotFoundError: No module named 'app'`:根因是 pytest 默认不把项目根目录加入 `sys.path`;解决:`pyproject.toml` 设 `pythonpath = ["."]`;验证:4 测试通过、覆盖率 93.33%。

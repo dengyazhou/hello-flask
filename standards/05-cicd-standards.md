@@ -97,6 +97,8 @@ RUN pip install --no-cache-dir --timeout 120 -i "${PIP_INDEX_URL}" -r requiremen
 set -e
 docker build --build-arg PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple -t <APP>:latest .
 
+docker rm -f <APP> 2>/dev/null || true   # 先停删自身旧容器,再扫端口,避免自身占用导致端口漂移
+
 # 端口:容器内端口固定;主机端口优先 <PORT>,被占用就在预留区间自动找空闲端口。
 port_in_use() {
   ss -ltnH 2>/dev/null | grep -q ":$1 " && return 0
@@ -110,7 +112,6 @@ done
 [ -z "$PORT" ] && { echo "预留端口区间已全部占用,部署中止"; exit 1; }
 echo ">> 部署到主机端口 $PORT"
 
-docker rm -f <APP> 2>/dev/null || true   # 一步停删自身旧容器,幂等可重跑
 docker run -d --name <APP> --restart unless-stopped -p ${PORT}:<容器内端口> <APP>:latest
 sleep 3
 curl -fsS "http://localhost:${PORT}/<HEALTHCHECK>"
@@ -179,6 +180,7 @@ pip install -r requirements.txt -r requirements-dev.txt -i https://pypi.tuna.tsi
 | `git push` 卡住/`Recv failure`/`Connection reset` | SSH 22 被拦可切 443;HTTPS 偶发抖动则重试几次 |
 | Actions 读不到变量 | Secret 名是否拼错、是否在正确仓库 |
 | SSH 登录失败 | 私钥/公钥是否匹配、`authorized_keys`、用户权限 |
+| 重部署落地端口逐次递增(如 `8003`→`8004`) | 端口扫描在 `docker rm -f <APP>` 之前,自身旧容器被误判为占用;应先删自身旧容器再扫端口(见第 4 节) |
 | `failed to resolve reference "docker.io/library/...": i/o timeout` | 国内服务器直连 Docker Hub 超时;按第 4 节探测国内镜像源并传 `--build-arg BASE_IMAGE`,或在服务器 `daemon.json` 配 `registry-mirrors` |
 | `mkdir: cannot create directory '/opt/...': Permission denied` | `SSH_USER` 非 root 且无 `/opt` 写权限;部署目录改用 `$HOME/<app>`,并确认可直接 `docker` 或免密 `sudo -n docker` |
 | rsync 成功但 docker build 失败 | 依赖下载、镜像源、Dockerfile、执行用户是否具备 docker 权限 |
