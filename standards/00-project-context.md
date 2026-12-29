@@ -37,6 +37,7 @@ hello-flask/
 │   └── test_app.py            # 接口单元测试
 ├── requirements.txt           # 生产运行依赖(Flask)
 ├── requirements-dev.txt       # 本地/CI 检查依赖(pytest、pytest-cov、ruff)
+├── pyproject.toml             # ruff(line-length 100)与 pytest/coverage 配置
 ├── Dockerfile                 # 生产镜像构建
 ├── .gitignore                 # 忽略 __pycache__、.venv、.pytest_cache 等
 ├── .github/workflows/
