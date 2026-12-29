@@ -95,7 +95,7 @@
 技术备注:
 - 健康检查路径固定为 `/health`,与 `00-project-context.md` 第 6 节 `<HEALTHCHECK>` 一致。
 
-### US-4 新增 GET /name 接口 · 状态: Backlog
+### US-4 新增 GET /name 接口 · 状态: Verified
 
 作为 **访问服务的用户**,
 我想要 通过 `GET /name` 获取指定姓名,

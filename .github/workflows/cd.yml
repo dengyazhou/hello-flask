@@ -32,17 +32,18 @@ jobs:
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
-        run: scp /tmp/hello-flask.tar.gz "$SSH_USER@$SSH_HOST:/tmp/hello-flask.tar.gz"
+        run: scp /tmp/hello-flask.tar.gz "$SSH_USER@$SSH_HOST:/tmp/hello-flask-${SSH_USER}.tar.gz"
 
       - name: Build, deploy and health check
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
         run: |
-          ssh "$SSH_USER@$SSH_HOST" 'bash -s' "$SSH_HOST" <<'REMOTE'
+          ssh "$SSH_USER@$SSH_HOST" 'bash -s' "$SSH_HOST" "$SSH_USER" <<'REMOTE'
           set -e
 
           HOST="$1"
+          PACKAGE="/tmp/hello-flask-${2}.tar.gz"
           DEPLOY_DIR="$HOME/hello-flask"
           APP=hello-flask
           CONTAINER_PORT=8003
@@ -58,8 +59,10 @@ jobs:
             exit 1
           fi
 
+          echo ">> 部署用户: $(whoami), 部署目录: $DEPLOY_DIR"
           mkdir -p "$DEPLOY_DIR"
-          tar -xzf /tmp/hello-flask.tar.gz -C "$DEPLOY_DIR"
+          tar -xzf "$PACKAGE" -C "$DEPLOY_DIR"
+          rm -f "$PACKAGE"
           cd "$DEPLOY_DIR"
 
           BASE_IMAGE=""

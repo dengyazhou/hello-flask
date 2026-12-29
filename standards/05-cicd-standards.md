@@ -183,6 +183,7 @@ pip install -r requirements.txt -r requirements-dev.txt -i https://pypi.tuna.tsi
 | 重部署落地端口逐次递增(如 `8003`→`8004`) | 端口扫描在 `docker rm -f <APP>` 之前,自身旧容器被误判为占用;应先删自身旧容器再扫端口(见第 4 节) |
 | `failed to resolve reference "docker.io/library/...": i/o timeout` | 国内服务器直连 Docker Hub 超时;按第 4 节探测国内镜像源并传 `--build-arg BASE_IMAGE`,或在服务器 `daemon.json` 配 `registry-mirrors` |
 | `mkdir: cannot create directory '/opt/...': Permission denied` | `SSH_USER` 非 root 且无 `/opt` 写权限;部署目录改用 `$HOME/<app>`,并确认可直接 `docker` 或免密 `sudo -n docker` |
+| `scp: dest open "/tmp/<app>.tar.gz": Permission denied` | 切换 `SSH_USER` 后上传包固定文件名与旧用户遗留文件冲突;上传路径按用户隔离(如 `/tmp/<app>-${SSH_USER}.tar.gz`),并在远程脚本打印 `whoami` 核验实际部署用户 |
 | rsync 成功但 docker build 失败 | 依赖下载、镜像源、Dockerfile、执行用户是否具备 docker 权限 |
 | 服务器本机 curl 通,外网打不开 | 安全组/防火墙是否放行端口(含回退端口段) |
 | CD 日志二次报错 | 部署脚本是否缺 `set -e` |
