@@ -8,9 +8,9 @@
 
 ## 当前状态 (最后更新: 2026-12-29 · by AI)
 
-- **阶段**:六步流程第④步完成,停在 ✋ 确认门 4(等待人类确认本地自检结果)
-- **上一步完成**:本地 CI 自检全绿——ruff 格式/lint、`pytest --cov --cov-fail-under=80`(4 通过,覆盖率 93.33%)、8003 端口真实 HTTP 冒烟(`/` 与 `/health` 均 200 且响应符合验收标准)。
-- **下一步 (TODO 第一条)**:人类确认 → 第⑤步 push 分支并创建 PR,等待云端 CI(含 `docker build`)。
+- **阶段**:六步流程第⑤步完成,停在 ✋ 确认门 5 / 第⑥步硬停(等待人类 Review 与合并)
+- **上一步完成**:Issue #1、PR #2 已创建;云端 CI run `52442558073` 全绿(格式/lint/pytest+覆盖率/docker build,26s);PR 281 行新增、11 文件、可合并。
+- **下一步 (TODO 第一条)**:人类 Review 并合并 PR #2(默认保留分支);合并后 CD 自动部署,AI 盯流水线并汇报落地端口与 `/health`。
 - **阻塞项**:无;Secrets 三项已核对就位。
 
 ---
@@ -35,9 +35,10 @@
 - [x] 第③步·模块2:`requirements.txt`、`requirements-dev.txt`、`Dockerfile`、`README.md`、`.github/workflows/ci.yml` 与 `cd.yml`,同步更新 `00` 目录地图
 - [x] 确认门 3(模块2):人类确认「可以」
 - [x] 第④步:本地自检全绿(ruff 格式/lint、4 测试通过、覆盖率 93.33%、8003 端口 HTTP 冒烟通过;本地未跑 docker)
-- [ ] ✋ 确认门 4:等待人类确认自检结果后进入第⑤步
-- [ ] 第⑤步:push feature 分支并 `gh pr create`,确认 PR 链接与 CI 状态(含云端 `docker build`)
-- [ ] 第⑥步:✋ AI 硬停;人类 Review 并合并(默认保留分支);合并后 AI 盯 CD,汇报最终端口与 `/health` 结果
+- [x] 确认门 4:人类确认「继续」
+- [x] 第⑤步:push feature 分支、建 Issue #1 与 PR #2;CI run `52442558073` 全绿(含 `docker build`)
+- [ ] ✋ 确认门 5 / 第⑥步硬停:等待人类 Review 并合并 PR #2(默认保留分支);AI 绝不自行合并
+- [ ] 合并后盯 CD 自动部署,汇报最终落地端口与 `/health` 结果
 
 ---
 
@@ -62,5 +63,6 @@
 ## 里程碑 (DONE)
 
 - [x] 2026-12-29 建档完成:`00-project-context.md`、`01-requirements.md`、本文件第一批 TODO 已就绪,待人类确认。
+- [x] 2026-12-29 PR #2 与 CI 全绿:281 行新增 / 11 文件,覆盖率 93.33%,`docker build` 通过。
 
 > 反臃肿:里程碑超过 15 条时,把更早内容合并成一行摘要,保持本文件可快速阅读。
