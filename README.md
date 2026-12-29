@@ -39,6 +39,8 @@ docker build -t hello-flask:latest .
 docker run --rm -p 8003:8003 --name hello-flask hello-flask:latest
 # 国内服务器可加速依赖安装：
 # docker build --build-arg PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple -t hello-flask:latest .
+# 国内服务器可替换基础镜像源：
+# docker build --build-arg BASE_IMAGE=docker.m.daocloud.io/library/python:3.11-slim -t hello-flask:latest .
 ```
 
 ## CI/CD
