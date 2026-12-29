@@ -8,9 +8,9 @@
 
 ## 当前状态 (最后更新: 2026-12-29 · by AI)
 
-- **阶段**:六步流程第③步·模块 2 完成,停在 ✋ 确认门 3(模块级)
-- **上一步完成**:模块 2 落地依赖拆分、Dockerfile、README 与 CI/CD workflows;目录地图同步更新 `pyproject.toml`。
-- **下一步 (TODO 第一条)**:人类确认模块 2 → 第④步本地 CI 自检(全绿后汇报)。
+- **阶段**:六步流程第④步完成,停在 ✋ 确认门 4(等待人类确认本地自检结果)
+- **上一步完成**:本地 CI 自检全绿——ruff 格式/lint、`pytest --cov --cov-fail-under=80`(4 通过,覆盖率 93.33%)、8003 端口真实 HTTP 冒烟(`/` 与 `/health` 均 200 且响应符合验收标准)。
+- **下一步 (TODO 第一条)**:人类确认 → 第⑤步 push 分支并创建 PR,等待云端 CI(含 `docker build`)。
 - **阻塞项**:无;Secrets 三项已核对就位。
 
 ---
@@ -33,8 +33,9 @@
 - [x] 第③步·模块1:`app.py`(`GET /`、`GET /health`)+ `tests/test_app.py` + `pyproject.toml`,4 测试通过、覆盖率 93.33%、ruff 全绿
 - [x] 确认门 3(模块1):人类确认「可以,进入模块 2」
 - [x] 第③步·模块2:`requirements.txt`、`requirements-dev.txt`、`Dockerfile`、`README.md`、`.github/workflows/ci.yml` 与 `cd.yml`,同步更新 `00` 目录地图
-- [ ] ✋ 确认门 3(模块2):等待人类确认后进入第④步本地自检
-- [ ] 第④步:本地自检(`ruff format --check .`、`ruff check .`、`pytest --cov --cov-fail-under=80`;本地不强制 docker),全绿才继续
+- [x] 确认门 3(模块2):人类确认「可以」
+- [x] 第④步:本地自检全绿(ruff 格式/lint、4 测试通过、覆盖率 93.33%、8003 端口 HTTP 冒烟通过;本地未跑 docker)
+- [ ] ✋ 确认门 4:等待人类确认自检结果后进入第⑤步
 - [ ] 第⑤步:push feature 分支并 `gh pr create`,确认 PR 链接与 CI 状态(含云端 `docker build`)
 - [ ] 第⑥步:✋ AI 硬停;人类 Review 并合并(默认保留分支);合并后 AI 盯 CD,汇报最终端口与 `/health` 结果
 
