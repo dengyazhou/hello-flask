@@ -8,10 +8,10 @@
 
 ## 当前状态 (最后更新: 2026-12-29 · by AI)
 
-- **阶段**:六步流程第⑤步完成,停在 ✋ 确认门 5 / 第⑥步硬停(等待人类 Review 与合并)
-- **上一步完成**:Issue #1、PR #2 已创建;云端 CI run `52442558073` 全绿(格式/lint/pytest+覆盖率/docker build,26s);PR 281 行新增、11 文件、可合并。
-- **下一步 (TODO 第一条)**:人类 Review 并合并 PR #2(默认保留分支);合并后 CD 自动部署,AI 盯流水线并汇报落地端口与 `/health`。
-- **阻塞项**:无;Secrets 三项已核对就位。
+- **阶段**:六步流程第②步(故障修复轮)——`fix/3-cd-nonroot-deploy` 修复已落地,待本地自检与 PR
+- **上一步完成**:PR #2 由人类合并(`015badf`);CD run `52443357365` 因非 root 用户无权创建 `/opt/hello-flask` 失败;已建 Issue #3,改部署目录为 `$HOME/hello-flask` 并让 docker 命令兼容 `sudo -n`,同步反哺 `00`/`05`/`README`。
+- **下一步 (TODO 第一条)**:本地自检 → 建 PR #4 → 人类 Review 并合并 → CD 重跑验证 `/health`。
+- **阻塞项**:待确认部署用户是否具备直接 `docker` 或免密 `sudo -n docker` 权限;CD 脚本已加探测与明确报错。
 
 ---
 
@@ -37,8 +37,13 @@
 - [x] 第④步:本地自检全绿(ruff 格式/lint、4 测试通过、覆盖率 93.33%、8003 端口 HTTP 冒烟通过;本地未跑 docker)
 - [x] 确认门 4:人类确认「继续」
 - [x] 第⑤步:push feature 分支、建 Issue #1 与 PR #2;CI run `52442558073` 全绿(含 `docker build`)
-- [ ] ✋ 确认门 5 / 第⑥步硬停:等待人类 Review 并合并 PR #2(默认保留分支);AI 绝不自行合并
-- [ ] 合并后盯 CD 自动部署,汇报最终落地端口与 `/health` 结果
+- [x] 确认门 5:人类 Review 并合并 PR #2(`015badf`,默认保留分支);AI 未代按 Merge
+- [x] 合并后 CD run `52443357365` 失败:`mkdir: cannot create directory '/opt/hello-flask': Permission denied`
+- [ ] 第②步(修复轮):从 `main` 切 `fix/3-cd-nonroot-deploy`,已建 Issue #3
+- [x] 修复 CD 部署目录为 `$HOME/hello-flask`、docker 权限探测与 `sudo -n` 回退;同步 `00`/`05`/`README`/`PROGRESS`
+- [ ] 第④步(修复轮):本地自检(格式/lint/pytest+覆盖率/YAML 语法)
+- [ ] 第⑤步(修复轮):push + 建 PR,CI 全绿后停下等人类合并
+- [ ] 第⑥步(修复轮):人类合并后盯 CD,汇报最终落地端口与 `/health` 结果
 
 ---
 
@@ -51,18 +56,20 @@
 | 2026-12-29 | 本地自检不强制 `docker build`,由 CI 与服务器承担 | 遵循 `05` 第 2 节,降低本地环境负担 |
 | 2026-12-29 | 应用入口用根目录单文件 `app.py`,测试放 `tests/test_app.py` | 需求最小,避免过度分层;仍在 `00` 目录地图内 |
 | 2026-12-29 | 用 `pyproject.toml` 统一 ruff(line-length 100)与 pytest(`pythonpath = ["."]`) | 修复直接跑 `pytest` 时 `app` 模块导入失败,同时落实 `02` 行宽标准 |
+| 2026-12-29 | 部署目录从 `/opt/hello-flask` 改为 `$HOME/hello-flask`,docker 自动探测直连或 `sudo -n` | 首次 CD 因 `SSH_USER` 非 root 无权建 `/opt` 目录失败;改家目录即可写并兼容常见非 root 部署用户 |
 
 ---
 
 ## 已知坑 (GOTCHAS)
 
-- 暂无;真实踩坑后按「现象:根因;解决;验证」格式追加,并判断是否反哺 `02~06`。
+- CD run `52443357365` 报 `mkdir: cannot create directory '/opt/hello-flask': Permission denied`:根因是 `SSH_USER` 非 root、对 `/opt` 无写权限;解决:`<DEPLOY_DIR>` 改为 `$HOME/hello-flask`,docker 命令先探测直连/`sudo -n`;验证:待修复 PR 合并后 CD 重跑、`/health` 返回 200;已反哺 `05-cicd-standards.md` 第 4/7 节与 `00`、`README.md`。
+- 直接执行 `pytest` 报 `ModuleNotFoundError: No module named 'app'`:根因是 pytest 默认不把项目根目录加入 `sys.path`;解决:`pyproject.toml` 设 `pythonpath = ["."]`;验证:4 测试通过、覆盖率 93.33%。
 
 ---
 
 ## 里程碑 (DONE)
 
 - [x] 2026-12-29 建档完成:`00-project-context.md`、`01-requirements.md`、本文件第一批 TODO 已就绪,待人类确认。
-- [x] 2026-12-29 PR #2 与 CI 全绿:281 行新增 / 11 文件,覆盖率 93.33%,`docker build` 通过。
+- [x] 2026-12-29 PR #2 与 CI 全绿:281 行新增 / 11 文件,覆盖率 93.33%,`docker build` 通过;人类合并(`015badf`),首次 CD 暴露 `/opt` 权限问题。
 
 > 反臃肿:里程碑超过 15 条时,把更早内容合并成一行摘要,保持本文件可快速阅读。

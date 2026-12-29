@@ -69,6 +69,7 @@ hello-flask/
 - PR 由 AI 发起,**审核与合并由人类执行**;合并默认保留分支(不加 `--delete-branch`)。
 - 本地不强制安装 Docker;镜像构建由 CI 与服务器完成。
 - 远程部署脚本必须 `set -e`,并以 `curl -fsS http://localhost:<PORT>/health` 作为最后一步健康检查。
+- 部署用户需能直接执行 `docker`,或具备免密 `sudo -n docker` 权限;目录放在 `$HOME` 下避免 `/opt` 权限问题。
 
 ## 6. 部署/CI 占位符取值
 
@@ -77,7 +78,7 @@ hello-flask/
 | 占位符 | 本项目取值 | 说明 |
 |---|---|---|
 | `<APP>` | `hello-flask` | 镜像名与容器名 |
-| `<DEPLOY_DIR>` | `/opt/hello-flask` | 服务器部署目录 |
+| `<DEPLOY_DIR>` | `$HOME/hello-flask` | 登录用户家目录(非 root 用户也可写;原 `/opt/hello-flask` 曾因权限不足失败) |
 | `<PORT>` | `8003` | 主机优先端口,也是默认访问端口 |
 | `<PORT_MAX>` | `8010` | 主机端口回退区间上限(`8003`-`8010`,见 `05` 第 4 节) |
 | `<CONTAINER_PORT>` | `8003` | 容器内固定监听端口 |
