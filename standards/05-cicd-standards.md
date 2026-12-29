@@ -83,9 +83,13 @@ requirements-dev.txt  # CI/本地检查依赖
 Dockerfile 推荐:
 
 ```dockerfile
+ARG BASE_IMAGE=python:3.11-slim
+FROM ${BASE_IMAGE}
 ARG PIP_INDEX_URL=https://pypi.org/simple
 RUN pip install --no-cache-dir --timeout 120 -i "${PIP_INDEX_URL}" -r requirements.txt
 ```
+
+> 国内服务器直连 Docker Hub 常超时:让 CD 先探测可用基础镜像源(如 `docker.m.daocloud.io` / `docker.1ms.run` / `docker.xuanyuan.me` 的 `library/python:3.11-slim`),回退官方 `python:3.11-slim`,再把结果通过 `--build-arg BASE_IMAGE` 传给 `docker build`。
 
 远程部署脚本推荐(含幂等替换 + 端口自动回退):
 
@@ -175,6 +179,7 @@ pip install -r requirements.txt -r requirements-dev.txt -i https://pypi.tuna.tsi
 | `git push` 卡住/`Recv failure`/`Connection reset` | SSH 22 被拦可切 443;HTTPS 偶发抖动则重试几次 |
 | Actions 读不到变量 | Secret 名是否拼错、是否在正确仓库 |
 | SSH 登录失败 | 私钥/公钥是否匹配、`authorized_keys`、用户权限 |
+| `failed to resolve reference "docker.io/library/...": i/o timeout` | 国内服务器直连 Docker Hub 超时;按第 4 节探测国内镜像源并传 `--build-arg BASE_IMAGE`,或在服务器 `daemon.json` 配 `registry-mirrors` |
 | `mkdir: cannot create directory '/opt/...': Permission denied` | `SSH_USER` 非 root 且无 `/opt` 写权限;部署目录改用 `$HOME/<app>`,并确认可直接 `docker` 或免密 `sudo -n docker` |
 | rsync 成功但 docker build 失败 | 依赖下载、镜像源、Dockerfile、执行用户是否具备 docker 权限 |
 | 服务器本机 curl 通,外网打不开 | 安全组/防火墙是否放行端口(含回退端口段) |
